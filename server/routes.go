@@ -656,11 +656,7 @@ func (s *Server) GenerateHandler(c *gin.Context) {
 					}
 					return
 				}
-				nativeReq.Messages, media, err = imageTaggedMessages(m, nativeReq.Messages, 0, true)
-				if err != nil {
-					c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-					return
-				}
+				nativeReq.Messages, media = imageTaggedMessages(m, nativeReq.Messages, 0, true)
 				prompt, err = r.ApplyChatTemplate(c.Request.Context(), nativeReq)
 				if err != nil {
 					var serr api.StatusError

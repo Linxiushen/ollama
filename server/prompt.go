@@ -95,11 +95,7 @@ func chatPrompt(ctx context.Context, m *Model, tokenize tokenizeFunc, opts *api.
 		slog.Debug("truncating input messages which exceed context length", "truncated", len(msgs[currMsgIdx:]))
 	}
 
-	renderMsgs, media, err := imageTaggedMessages(m, msgs, currMsgIdx, false)
-	if err != nil {
-		return "", nil, nil, err
-	}
-
+	renderMsgs, media := imageTaggedMessages(m, msgs, currMsgIdx, false)
 	renderMsgs = append(system, renderMsgs[currMsgIdx:]...)
 	if len(media) > 0 && m.IsMLX() && (m.Config.Renderer == "inkling2" || m.Config.Renderer == "glimmer-1.5") {
 		render := renderers.RenderInkling2WithImages
@@ -116,7 +112,7 @@ func chatPrompt(ctx context.Context, m *Model, tokenize tokenizeFunc, opts *api.
 		return prompt, media, nil, nil
 	}
 
-	segments, err = renderPromptSegments(m, renderMsgs, tools, think)
+	segments, err := renderPromptSegments(m, renderMsgs, tools, think)
 	if err != nil {
 		return "", nil, nil, err
 	}
@@ -149,7 +145,7 @@ func renderPromptSegments(m *Model, msgs []api.Message, tools []api.Tool, think 
 	return segments, nil
 }
 
-func imageTaggedMessages(m *Model, msgs []api.Message, start int, clearImages bool) ([]api.Message, []llm.MediaData, error) {
+func imageTaggedMessages(m *Model, msgs []api.Message, start int, clearImages bool) ([]api.Message, []llm.MediaData) {
 	renderMsgs := slices.Clone(msgs)
 	var media []llm.MediaData
 
@@ -187,7 +183,7 @@ func imageTaggedMessages(m *Model, msgs []api.Message, start int, clearImages bo
 		}
 	}
 
-	return renderMsgs, media, nil
+	return renderMsgs, media
 }
 
 func renderPrompt(m *Model, msgs []api.Message, tools []api.Tool, think *api.ThinkValue) (string, error) {
