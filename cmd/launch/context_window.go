@@ -16,13 +16,6 @@ type contextModelRef struct {
 	digest string
 }
 
-// LoadedContextWindow reports the context length model is currently running
-// with, per the server's process list. On MLX this is the reported serving
-// limit. Returns 0 when the length cannot be determined.
-func LoadedContextWindow(ctx context.Context, client *api.Client, model string) int {
-	return loadedContextWindow(ctx, client, contextModelRef{name: model})
-}
-
 func loadedContextWindow(ctx context.Context, client *api.Client, model contextModelRef) int {
 	if client == nil || strings.TrimSpace(model.name) == "" {
 		return 0
